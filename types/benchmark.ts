@@ -23,7 +23,6 @@ export type WorkloadCategory =
   | "sorting"
   | "hashing"
   | "startup"
-  | "jit"
   | "concurrent"
   | "numerical";
 

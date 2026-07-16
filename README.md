@@ -23,7 +23,7 @@ npm run build
 ## Architecture
 
 - `data/` contains algorithms, language dossiers, workload-specific performance profiles, and illustrative implementations.
-- `lib/simulation/` generates deterministic values from the request seed, input scale, warm-up settings, startup cost, workload profile, and controlled variance.
+- `lib/simulation/` generates deterministic values from the request seed, input scale, workload profile, optional startup cost, and controlled variance. It applies no language-specific JIT or compiler bonus.
 - `lib/benchmark/` exposes the `BenchmarkRunner` abstraction. Simulation and remote runners share one interface.
 - `public/workers/` runs deterministic sorting, matrix, sieve, hashing, parsing, graph, or recursive stress kernels for a measured browser-side calibration without blocking the interface.
 - `lib/race-engine/` normalizes measured times into watchable animation durations while preserving finish order.

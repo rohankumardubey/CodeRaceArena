@@ -1,6 +1,6 @@
 "use client";
 
-import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Activity, Binary, Cpu, Gauge, Medal, Sigma, TimerReset, Trophy } from "lucide-react";
 import { languageById } from "@/data/languages";
 import { rankResults } from "@/lib/race-engine/normalization";
@@ -16,8 +16,6 @@ export function ResultsDashboard({ result }: { result: BenchmarkResult }) {
     time: entry.medianTimeMs,
     speed: entry.relativeSpeed,
     variance: entry.standardDeviationMs,
-    cold: entry.medianTimeMs * (languageById[entry.languageId].runtimeCategory === "VM / JIT" ? 1.38 : 1.08),
-    warm: entry.medianTimeMs,
     color: languageById[entry.languageId].color,
   }));
   const podium = ranked.filter((entry) => entry.status === "completed").slice(0, 3);
@@ -48,7 +46,6 @@ export function ResultsDashboard({ result }: { result: BenchmarkResult }) {
         <ChartCard title="Execution time" subtitle="Lower is faster · median milliseconds"><ResponsiveContainer width="100%" height={Math.max(240, chart.length * 26)}><BarChart data={chart} layout="vertical" margin={{ left: 8, right: 12 }}><CartesianGrid stroke="#ffffff0b" horizontal={false} /><XAxis type="number" tick={axisTick} /><YAxis dataKey="name" type="category" width={82} tick={axisTick} /><Tooltip content={<DarkTooltip suffix=" ms" />} /><Bar dataKey="time" radius={[0,4,4,0]}>{chart.map((entry) => <Cell key={entry.name} fill={entry.color} fillOpacity={.8} />)}</Bar></BarChart></ResponsiveContainer></ChartCard>
         <ChartCard title="Relative speed" subtitle="Multiplier versus slowest completed result"><ResponsiveContainer width="100%" height={Math.max(240, chart.length * 26)}><BarChart data={chart} layout="vertical" margin={{ left: 8, right: 12 }}><CartesianGrid stroke="#ffffff0b" horizontal={false} /><XAxis type="number" tick={axisTick} /><YAxis dataKey="name" type="category" width={82} tick={axisTick} /><Tooltip content={<DarkTooltip suffix="×" />} /><Bar dataKey="speed" fill="#45d7ff" fillOpacity={.72} radius={[0,4,4,0]} /></BarChart></ResponsiveContainer></ChartCard>
         <ChartCard title="Run-to-run variance" subtitle="Standard deviation across measured iterations"><ResponsiveContainer width="100%" height={260}><LineChart data={chart}><CartesianGrid stroke="#ffffff0b" /><XAxis dataKey="name" tick={axisTick} interval={0} angle={-25} textAnchor="end" height={70} /><YAxis tick={axisTick} /><Tooltip content={<DarkTooltip suffix=" ms" />} /><Line dataKey="variance" stroke="#f6d154" strokeWidth={2} dot={{ r: 3 }} /></LineChart></ResponsiveContainer></ChartCard>
-        <ChartCard title="Cold-start vs warm-run" subtitle="Modeled comparison; runtime startup included"><ResponsiveContainer width="100%" height={260}><BarChart data={chart.slice(0, 8)}><CartesianGrid stroke="#ffffff0b" /><XAxis dataKey="name" tick={axisTick} interval={0} angle={-25} textAnchor="end" height={70} /><YAxis tick={axisTick} /><Tooltip content={<DarkTooltip suffix=" ms" />} /><Legend wrapperStyle={{ fontSize: 10 }} /><Bar dataKey="cold" fill="#ef553f" fillOpacity={.68} /><Bar dataKey="warm" fill="#45d7ff" fillOpacity={.68} /></BarChart></ResponsiveContainer></ChartCard>
         <ChartCard title="Historical performance trend" subtitle={`Iteration trend for ${chart[0]?.name || "leader"}; lower is faster`}><ResponsiveContainer width="100%" height={250}><LineChart data={trend}><CartesianGrid stroke="#ffffff0b" /><XAxis dataKey="run" tick={axisTick} /><YAxis tick={axisTick} /><Tooltip content={<DarkTooltip suffix=" ms" />} /><Line type="monotone" dataKey="time" stroke="#45d7ff" strokeWidth={2} dot={{ r: 3 }} /></LineChart></ResponsiveContainer></ChartCard>
         <ChartCard title="Modeled memory view" subtitle="Illustrative estimate only; real runner metrics not connected"><ResponsiveContainer width="100%" height={250}><BarChart data={memory.slice(0, 10)}><CartesianGrid stroke="#ffffff0b" /><XAxis dataKey="name" tick={axisTick} interval={0} angle={-25} textAnchor="end" height={70} /><YAxis tick={axisTick} /><Tooltip content={<DarkTooltip suffix=" MB" />} /><Bar dataKey="estimate" fill="#b57bff" fillOpacity={.7} /></BarChart></ResponsiveContainer></ChartCard>
       </div>

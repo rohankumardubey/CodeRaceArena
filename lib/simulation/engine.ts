@@ -25,14 +25,11 @@ export async function runSimulation(request: BenchmarkRequest): Promise<Benchmar
   const results: LanguageBenchmarkResult[] = request.languageIds.map((languageId, languageIndex) => {
     const profile = performanceProfiles[languageId];
     const random = seededRandom(request.seed + languageIndex * 9_973 + parseInt(stableHash(languageId), 16));
-    const warm = request.runType !== "cold";
-    const jitFactor = warm ? profile.jitBoost : 1;
-    const startup = warm ? profile.startupMs * 0.08 : profile.startupMs;
+    const startup = request.runType === "cold" ? profile.startupMs : 0;
     const network = request.networkLatency ? 35 + random() * 25 : 0;
-    const runs = Array.from({ length: request.iterations }, (_, index) => {
-      const warmupCurve = warm && request.warmupIterations > 0 ? 1 - Math.min(.12, (request.warmupIterations / (request.warmupIterations + index + 3)) * .18) : 1;
+    const runs = Array.from({ length: request.iterations }, () => {
       const variation = 1 + (random() - .5) * 2 * profile.variance;
-      return Math.max(.05, (baseScale * profile.factors[algorithm.workload] * jitFactor * warmupCurve + startup + network) * variation);
+      return Math.max(.05, (baseScale * profile.factors[algorithm.workload] + startup + network) * variation);
     });
     const stats = summarize(runs);
     const timedOut = stats.median > request.timeoutMs;

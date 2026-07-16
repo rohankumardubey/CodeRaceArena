@@ -23,7 +23,7 @@ const initialRequest: BenchmarkRequest = {
   languageIds: languages.map((language) => language.id),
   inputSize: algorithmById["quick-sort"].defaultInputSize,
   iterations: 7,
-  warmupIterations: 3,
+  warmupIterations: 0,
   timeoutMs: 25_000,
   stressDurationMs: 10_000,
   seed: 20260717,
@@ -181,7 +181,8 @@ export function RaceArena() {
             <Summary label="Field" value={fieldSummary} />
             <Summary label="Stress" value={`${((request.stressDurationMs ?? 10_000) / 1_000).toFixed(0)}s actual`} />
             <Summary label="Race" value="10–20s" />
-            <Summary label="Runs" value={`${request.iterations} + ${request.warmupIterations} warmup`} />
+            <Summary label="Model" value="No JIT bonus" />
+            <Summary label="Runs" value={`${request.iterations} raw`} />
           </div>
         </div>
 

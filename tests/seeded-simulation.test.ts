@@ -16,4 +16,17 @@ describe("seeded simulation", () => {
     const second = await runSimulation({ ...request, seed: 43 });
     expect(first.results[0].runTimesMs).not.toEqual(second.results[0].runTimesMs);
   });
+
+  it("does not give Java a language-specific JIT discount", async () => {
+    const result = await runSimulation({
+      ...request,
+      languageIds: ["cpp", "java"],
+      inputSize: 5_000_000,
+      iterations: 21,
+      warmupIterations: 50,
+    });
+    const cpp = result.results.find((entry) => entry.languageId === "cpp")!;
+    const java = result.results.find((entry) => entry.languageId === "java")!;
+    expect(cpp.medianTimeMs).toBeLessThan(java.medianTimeMs);
+  });
 });
