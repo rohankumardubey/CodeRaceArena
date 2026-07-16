@@ -1,0 +1,29 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { RaceControls } from "@/components/controls/race-controls";
+import { TimingTable } from "@/components/charts/timing-table";
+import type { BenchmarkRequest, BenchmarkResult } from "@/types/benchmark";
+
+const request: BenchmarkRequest = { algorithmId: "quick-sort", languageIds: ["c", "python"], inputSize: 100_000, iterations: 5, warmupIterations: 2, timeoutMs: 12_000, seed: 1, mode: "simulation", runType: "warm" };
+
+describe("controls and results", () => {
+  it("updates the algorithm selector with its compatible default input", () => {
+    const onChange = vi.fn();
+    render(<RaceControls request={request} onChange={onChange} onStart={vi.fn()} onReset={vi.fn()} onReplay={vi.fn()} onSave={vi.fn()} onShare={vi.fn()} onSettings={vi.fn()} onTheme={vi.fn()} lightTheme={false} running={false} paused={false} onPause={vi.fn()} hasResult={false} />);
+    fireEvent.change(screen.getByLabelText("Algorithm"), { target: { value: "matrix-multiply" } });
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ algorithmId: "matrix-multiply", inputSize: 128 }));
+    expect(screen.getByRole("button", { name: "Start race" })).toBeEnabled();
+  });
+
+  it("renders a ranked, accessible timing table", () => {
+    const result: BenchmarkResult = { id: "test", request, startedAt: "2026-01-01T00:00:00Z", completedAt: "2026-01-01T00:00:01Z", simulated: true, results: [
+      { languageId: "python", runTimesMs: [20], medianTimeMs: 20, minTimeMs: 20, maxTimeMs: 20, standardDeviationMs: 0, relativeSpeed: 1, outputHash: "x", status: "completed" },
+      { languageId: "c", runTimesMs: [5], medianTimeMs: 5, minTimeMs: 5, maxTimeMs: 5, standardDeviationMs: 0, relativeSpeed: 4, outputHash: "x", status: "completed" },
+    ] };
+    render(<TimingTable result={result} />);
+    expect(screen.getByRole("table", { name: "Benchmark timing results" })).toBeInTheDocument();
+    const rows = screen.getAllByRole("row");
+    expect(rows[1]).toHaveTextContent("C");
+    expect(rows[1]).toHaveTextContent("P1");
+  });
+});

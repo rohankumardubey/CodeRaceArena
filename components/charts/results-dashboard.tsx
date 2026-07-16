@@ -1,0 +1,64 @@
+"use client";
+
+import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Medal, Sigma, TimerReset, Trophy } from "lucide-react";
+import { languageById } from "@/data/languages";
+import { rankResults } from "@/lib/race-engine/normalization";
+import { formatMs } from "@/lib/utils";
+import type { BenchmarkResult } from "@/types/benchmark";
+import { Badge } from "@/components/ui/badge";
+import { TimingTable } from "./timing-table";
+
+export function ResultsDashboard({ result }: { result: BenchmarkResult }) {
+  const ranked = rankResults(result.results);
+  const chart = ranked.map((entry) => ({
+    name: languageById[entry.languageId].name,
+    time: entry.medianTimeMs,
+    speed: entry.relativeSpeed,
+    variance: entry.standardDeviationMs,
+    cold: entry.medianTimeMs * (languageById[entry.languageId].runtimeCategory === "VM / JIT" ? 1.38 : 1.08),
+    warm: entry.medianTimeMs,
+    color: languageById[entry.languageId].color,
+  }));
+  const podium = ranked.filter((entry) => entry.status === "completed").slice(0, 3);
+  const trend = ranked[0]?.runTimesMs.map((time, index) => ({ run: index + 1, time })) || [];
+  const memory = chart.map((entry, index) => ({ name: entry.name, estimate: Number((18 + entry.time * .18 + (index % 4) * 7).toFixed(1)) }));
+
+  return (
+    <section className="space-y-3" aria-label="Race results">
+      <div className="rounded-lg border border-white/[.08] bg-[#0b0d0f]/92 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-zinc-600">Classification</p><h2 className="mt-1 text-lg font-black">Race results</h2></div>
+          <Badge className="border-amber-300/20 bg-amber-300/[.05] text-amber-200">Simulated result set</Badge>
+        </div>
+        <div className="mt-5 grid grid-cols-3 items-end gap-2">
+          {[1, 0, 2].map((podiumIndex, visualIndex) => {
+            const entry = podium[podiumIndex];
+            if (!entry) return <div key={podiumIndex} />;
+            const language = languageById[entry.languageId];
+            const heights = ["h-24", "h-32", "h-20"];
+            return <div key={entry.languageId} className="text-center"><span className="mx-auto mb-2 grid size-8 place-items-center rounded-full border text-[9px] font-black" style={{ color: language.color, borderColor: `${language.color}55` }}>{language.initials}</span><p className="truncate text-xs font-bold">{language.name}</p><p className="font-mono text-[10px] text-zinc-500">{formatMs(entry.medianTimeMs)}</p><div className={`mt-2 flex ${heights[visualIndex]} items-start justify-center rounded-t border border-b-0 border-white/10 bg-gradient-to-b from-white/[.08] to-white/[.02] pt-3 text-xl font-black italic text-zinc-500`}>{podiumIndex === 0 ? <Trophy className="size-5 text-amber-300" /> : <Medal className={podiumIndex === 1 ? "size-5 text-zinc-300" : "size-5 text-orange-400"} />}</div></div>;
+          })}
+        </div>
+      </div>
+
+      <div className="grid gap-3 xl:grid-cols-2">
+        <ChartCard title="Execution time" subtitle="Lower is faster · median milliseconds"><ResponsiveContainer width="100%" height={Math.max(240, chart.length * 26)}><BarChart data={chart} layout="vertical" margin={{ left: 8, right: 12 }}><CartesianGrid stroke="#ffffff0b" horizontal={false} /><XAxis type="number" tick={axisTick} /><YAxis dataKey="name" type="category" width={82} tick={axisTick} /><Tooltip content={<DarkTooltip suffix=" ms" />} /><Bar dataKey="time" radius={[0,4,4,0]}>{chart.map((entry) => <Cell key={entry.name} fill={entry.color} fillOpacity={.8} />)}</Bar></BarChart></ResponsiveContainer></ChartCard>
+        <ChartCard title="Relative speed" subtitle="Multiplier versus slowest completed result"><ResponsiveContainer width="100%" height={Math.max(240, chart.length * 26)}><BarChart data={chart} layout="vertical" margin={{ left: 8, right: 12 }}><CartesianGrid stroke="#ffffff0b" horizontal={false} /><XAxis type="number" tick={axisTick} /><YAxis dataKey="name" type="category" width={82} tick={axisTick} /><Tooltip content={<DarkTooltip suffix="×" />} /><Bar dataKey="speed" fill="#45d7ff" fillOpacity={.72} radius={[0,4,4,0]} /></BarChart></ResponsiveContainer></ChartCard>
+        <ChartCard title="Run-to-run variance" subtitle="Standard deviation across measured iterations"><ResponsiveContainer width="100%" height={260}><LineChart data={chart}><CartesianGrid stroke="#ffffff0b" /><XAxis dataKey="name" tick={axisTick} interval={0} angle={-25} textAnchor="end" height={70} /><YAxis tick={axisTick} /><Tooltip content={<DarkTooltip suffix=" ms" />} /><Line dataKey="variance" stroke="#f6d154" strokeWidth={2} dot={{ r: 3 }} /></LineChart></ResponsiveContainer></ChartCard>
+        <ChartCard title="Cold-start vs warm-run" subtitle="Modeled comparison; runtime startup included"><ResponsiveContainer width="100%" height={260}><BarChart data={chart.slice(0, 8)}><CartesianGrid stroke="#ffffff0b" /><XAxis dataKey="name" tick={axisTick} interval={0} angle={-25} textAnchor="end" height={70} /><YAxis tick={axisTick} /><Tooltip content={<DarkTooltip suffix=" ms" />} /><Legend wrapperStyle={{ fontSize: 10 }} /><Bar dataKey="cold" fill="#ef553f" fillOpacity={.68} /><Bar dataKey="warm" fill="#45d7ff" fillOpacity={.68} /></BarChart></ResponsiveContainer></ChartCard>
+        <ChartCard title="Historical performance trend" subtitle={`Iteration trend for ${chart[0]?.name || "leader"}; lower is faster`}><ResponsiveContainer width="100%" height={250}><LineChart data={trend}><CartesianGrid stroke="#ffffff0b" /><XAxis dataKey="run" tick={axisTick} /><YAxis tick={axisTick} /><Tooltip content={<DarkTooltip suffix=" ms" />} /><Line type="monotone" dataKey="time" stroke="#45d7ff" strokeWidth={2} dot={{ r: 3 }} /></LineChart></ResponsiveContainer></ChartCard>
+        <ChartCard title="Modeled memory view" subtitle="Illustrative estimate only; real runner metrics not connected"><ResponsiveContainer width="100%" height={250}><BarChart data={memory.slice(0, 10)}><CartesianGrid stroke="#ffffff0b" /><XAxis dataKey="name" tick={axisTick} interval={0} angle={-25} textAnchor="end" height={70} /><YAxis tick={axisTick} /><Tooltip content={<DarkTooltip suffix=" MB" />} /><Bar dataKey="estimate" fill="#b57bff" fillOpacity={.7} /></BarChart></ResponsiveContainer></ChartCard>
+      </div>
+
+      <div className="rounded-lg border border-white/[.08] bg-[#0b0d0f]/92 p-4">
+        <div className="mb-3 flex items-center justify-between"><div><h3 className="text-sm font-bold">Timing table</h3><p className="text-[10px] text-zinc-600">Text-based accessible result detail</p></div><div className="flex gap-3 text-[10px] text-zinc-600"><span><TimerReset className="mr-1 inline size-3" />{result.request.iterations} runs</span><span><Sigma className="mr-1 inline size-3" />median</span></div></div>
+        <TimingTable result={result} />
+      </div>
+    </section>
+  );
+}
+
+const axisTick = { fill: "#71717a", fontSize: 9 };
+function ChartCard({ title, subtitle, children }: { title: string; subtitle: string; children: React.ReactNode }) { return <div className="rounded-lg border border-white/[.08] bg-[#0b0d0f]/92 p-4"><h3 className="text-xs font-bold">{title}</h3><p className="mb-3 text-[10px] text-zinc-600">{subtitle}</p>{children}</div>; }
+function DarkTooltip({ active, payload, label, suffix }: { active?: boolean; payload?: Array<{ name: string; value: number; color: string }>; label?: string; suffix: string }) { if (!active || !payload?.length) return null; return <div className="rounded border border-white/10 bg-[#111419] px-3 py-2 text-[10px] shadow-xl"><p className="mb-1 font-bold text-zinc-300">{label}</p>{payload.map((item) => <p key={item.name} style={{ color: item.color }}>{item.name}: {Number(item.value).toFixed(2)}{suffix}</p>)}</div>; }

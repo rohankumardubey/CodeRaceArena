@@ -1,0 +1,42 @@
+@import "tailwindcss";
+
+:root { --background: #070809; --foreground: #f4f4f5; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { background: var(--background); scroll-behavior: smooth; }
+body { margin: 0; background: var(--background); color: var(--foreground); font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, select, input { font: inherit; }
+button, summary, select { -webkit-tap-highlight-color: transparent; }
+::selection { background: #45d7ff; color: #071014; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: #090a0b; }
+::-webkit-scrollbar-thumb { background: #2b2e33; border-radius: 999px; }
+
+.telemetry-grid { background-image: linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px), radial-gradient(circle at 75% 10%, rgba(69,215,255,.055), transparent 28%), radial-gradient(circle at 10% 60%, rgba(239,51,37,.045), transparent 34%); background-size: 36px 36px, 36px 36px, 100% 100%, 100% 100%; mask-image: linear-gradient(to bottom, black, transparent 85%); }
+.track-panel { background-image: linear-gradient(112deg, transparent 0 72%, rgba(239,51,37,.025) 72% 72.5%, transparent 72.5%); }
+.track-lines { background-image: linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(0deg, transparent 48%, rgba(255,255,255,.035) 50%, transparent 52%); background-size: 42px 100%, 100% 100%; }
+.finish-line { background-color: rgba(255,255,255,.08); background-image: conic-gradient(#fff 25%, #111 0 50%, #fff 0 75%, #111 0); background-size: 8px 8px; }
+.race-lane { position: relative; background: linear-gradient(90deg, rgba(255,255,255,.018), transparent 45%); transition: background .2s ease; }
+.race-lane:hover { background: linear-gradient(90deg, rgba(255,255,255,.04), transparent 60%); }
+.race-car--moving { filter: saturate(1.15); }
+.race-car--moving::after { content: ""; position: absolute; right: 100%; top: 10px; width: 18px; height: 5px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.42)); filter: blur(3px); animation: streak .22s linear infinite alternate; }
+@keyframes streak { to { width: 38px; opacity: .45; } }
+
+.control-label { display: flex; min-width: 0; flex-direction: column; gap: .4rem; color: #71717a; font-size: 9px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; }
+.select-wrap { position: relative; }
+.select-wrap select { width: 100%; height: 36px; appearance: none; border: 1px solid rgba(255,255,255,.09); border-radius: 5px; background: rgba(0,0,0,.28); padding: 0 2rem 0 .7rem; color: #d4d4d8; font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; outline: none; }
+.select-wrap select:focus { border-color: rgba(69,215,255,.5); box-shadow: 0 0 0 2px rgba(69,215,255,.1); }
+.select-wrap svg { position: absolute; right: .6rem; top: 50%; width: .8rem; transform: translateY(-50%); pointer-events: none; }
+.detail-title { display: flex; align-items: center; gap: .45rem; font-size: 9px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; color: #71717a; }
+.detail-title svg { width: .85rem; }
+.detail-copy { margin-top: .45rem; font-size: 11px; line-height: 1.6; color: #a1a1aa; }
+
+.light-lab { --background: #eceff1; --foreground: #111318; color-scheme: light; }
+.light-lab body, .light-lab body > div { background-color: #eceff1 !important; }
+.light-lab main section, .light-lab main .track-panel { filter: invert(.92) hue-rotate(180deg); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+@media (max-width: 640px) {
+  .race-lane { grid-template-columns: 105px 1fr 110px; }
+}
