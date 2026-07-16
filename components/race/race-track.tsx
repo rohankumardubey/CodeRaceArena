@@ -30,11 +30,11 @@ export function RaceTrack({ result, languageIds, positions, phase, elapsed }: Pr
                 <span className="grid size-7 shrink-0 place-items-center rounded-sm border text-[9px] font-black" style={{ color: language.color, borderColor: `${language.color}55`, background: `${language.color}12` }}>{language.initials}</span>
                 <div className="min-w-0"><p className="truncate text-xs font-bold">{language.name}</p><p className="truncate text-[9px] uppercase tracking-wider text-zinc-600">{language.runtimeCategory}</p></div>
               </div>
-              <div className="relative h-8 overflow-hidden rounded-sm border border-white/[.045] bg-black/45">
+              <div className="race-track-lane relative h-12 overflow-hidden rounded-sm border border-white/[.045] bg-black/45">
                 <div className="absolute inset-0 track-lines opacity-70" />
                 <div className="absolute inset-y-0 left-0 bg-gradient-to-r from-transparent via-white/[.025] to-white/[.06]" style={{ width: `${progress}%` }} />
                 <div className="absolute inset-y-0 right-3 w-2 finish-line opacity-50" />
-                <div className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-75" style={{ left: `clamp(34px, ${Math.min(progress, 94)}%, calc(100% - 38px))` }}><RaceCar color={language.color} initials={language.initials} moving={!done && phase === "running"} /></div>
+                <div className="race-car-position absolute top-1/2 -translate-x-1/2 -translate-y-1/2 transition-[left] duration-75" style={{ left: `clamp(48px, ${Math.min(progress, 92)}%, calc(100% - 52px))` }}><RaceCar color={language.color} initials={language.initials} moving={!done && phase === "running"} /></div>
               </div>
               <div className="grid grid-cols-[34px_1fr] items-center gap-2">
                 <span className="font-mono text-lg font-black italic text-zinc-600">{done ? ranks.get(entry.languageId) : liveRank}<sup className="ml-0.5 text-[8px] not-italic">P</sup></span>
