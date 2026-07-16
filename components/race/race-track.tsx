@@ -33,8 +33,9 @@ export function RaceTrack({ result, languageIds, positions, completed, phase, el
           const model = carModelByLanguage[entry.languageId];
           const progress = positions[entry.languageId] || 0;
           const done = completed[entry.languageId] || false;
+          const failed = phase === "failed";
           const liveRank = liveRanks.get(entry.languageId);
-          const statusLabel = phase === "idle" ? "waiting" : done ? entry.status : phase === "compiling" ? "compiling" : "running";
+          const statusLabel = failed ? "failed" : phase === "idle" ? "waiting" : done ? entry.status : phase === "compiling" ? "compiling" : "running";
 
           return (
             <div key={entry.languageId} className="race-lane group grid grid-cols-[122px_1fr_138px] items-center gap-3 px-3 py-2.5">
@@ -53,13 +54,13 @@ export function RaceTrack({ result, languageIds, positions, completed, phase, el
                 </div>
               </div>
               <div className="grid grid-cols-[34px_1fr] items-center gap-2">
-                <span className="font-mono text-lg font-black italic text-zinc-600">{done ? ranks.get(entry.languageId) : liveRank}<sup className="ml-0.5 text-[8px] not-italic">P</sup></span>
+                <span className="font-mono text-lg font-black italic text-zinc-600">{failed ? "—" : done ? ranks.get(entry.languageId) : liveRank}{!failed && <sup className="ml-0.5 text-[8px] not-italic">P</sup>}</span>
                 <div className="min-w-0">
                   <p className="flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider" style={{ color: done && entry.status === "completed" ? language.color : undefined }}>
-                    {phase === "idle" ? <Clock3 className="size-3 text-zinc-600" /> : entry.status === "timed-out" && done ? <AlertTriangle className="size-3 text-amber-400" /> : done ? <Check className="size-3" /> : <LoaderCircle className="size-3 animate-spin text-zinc-500" />}
+                    {failed ? <AlertTriangle className="size-3 text-red-400" /> : phase === "idle" ? <Clock3 className="size-3 text-zinc-600" /> : entry.status === "timed-out" && done ? <AlertTriangle className="size-3 text-amber-400" /> : done ? <Check className="size-3" /> : <LoaderCircle className="size-3 animate-spin text-zinc-500" />}
                     {statusLabel}
                   </p>
-                  <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-500">{phase === "idle" ? language.toolchain : <>{done ? formatMs(entry.medianTimeMs) : formatMs((entry.medianTimeMs * progress) / 100)} · {entry.relativeSpeed.toFixed(2)}×</>}</p>
+                  <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-500">{failed ? "Benchmark did not start" : phase === "idle" ? language.toolchain : <>{done ? formatMs(entry.medianTimeMs) : formatMs((entry.medianTimeMs * progress) / 100)} · {entry.relativeSpeed.toFixed(2)}×</>}</p>
                 </div>
               </div>
             </div>

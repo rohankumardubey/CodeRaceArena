@@ -74,6 +74,8 @@ export function RaceArena() {
 
   const startRace = async () => {
     if (!request.languageIds.length) return toast.error("Select at least one language");
+    const raceRequest: BenchmarkRequest = { ...request, mode: "simulation" };
+    if (request.mode !== "simulation") setRequest(raceRequest);
     setResult(null);
     setCalibrationProgress(0);
     setPhase("countdown");
@@ -86,19 +88,19 @@ export function RaceArena() {
     setCountdown(null);
     setPhase("compiling");
     try {
-      const stressDurationMs = request.stressDurationMs ?? 10_000;
+      const stressDurationMs = raceRequest.stressDurationMs ?? 10_000;
       const calibration = await runBrowserStress(
         {
-          algorithmId: request.algorithmId,
-          inputSize: request.inputSize,
+          algorithmId: raceRequest.algorithmId,
+          inputSize: raceRequest.inputSize,
           durationMs: stressDurationMs,
-          seed: request.seed,
+          seed: raceRequest.seed,
         },
         (measuredDurationMs) => setCalibrationProgress(Math.min(100, (measuredDurationMs / stressDurationMs) * 100)),
       );
       setCalibrationProgress(100);
 
-      const next = await createBenchmarkRunner(request.mode).runBenchmark(request);
+      const next = await createBenchmarkRunner("simulation").runBenchmark(raceRequest);
       next.calibration = calibration;
       setResult(next);
       setPhase("running");
@@ -108,7 +110,7 @@ export function RaceArena() {
         ...next,
         algorithmName: algorithm.name,
         winner: ranked[0]?.languageId,
-        runtimeMetadata: Object.fromEntries(request.languageIds.map((id) => [id, languageById[id].toolchain])),
+        runtimeMetadata: Object.fromEntries(raceRequest.languageIds.map((id) => [id, languageById[id].toolchain])),
       });
     } catch (error) {
       setPhase("failed");

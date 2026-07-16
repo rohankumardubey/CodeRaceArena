@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { RaceControls } from "@/components/controls/race-controls";
 import { TimingTable } from "@/components/charts/timing-table";
 import { carModelByLanguage, RaceCar } from "@/components/race/race-car";
+import { RaceTrack } from "@/components/race/race-track";
 import { languages } from "@/data/languages";
 import type { BenchmarkRequest, BenchmarkResult } from "@/types/benchmark";
 
@@ -15,6 +16,8 @@ describe("controls and results", () => {
     fireEvent.change(screen.getByLabelText("Algorithm"), { target: { value: "matrix-multiply" } });
     expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ algorithmId: "matrix-multiply", inputSize: 384 }));
     expect(screen.getByRole("button", { name: "Start race" })).toBeEnabled();
+    expect(screen.getByText("Browser calibrated")).toBeInTheDocument();
+    expect(screen.queryByText("Real backend (mock)")).not.toBeInTheDocument();
   });
 
   it("renders a ranked, accessible timing table", () => {
@@ -41,5 +44,12 @@ describe("controls and results", () => {
   it("assigns every language a distinct car model", () => {
     const models = languages.map((language) => carModelByLanguage[language.id].id);
     expect(new Set(models).size).toBe(languages.length);
+  });
+
+  it("propagates a failed race state to every lane", () => {
+    render(<RaceTrack result={null} languageIds={["c", "rust"]} positions={{}} completed={{}} phase="failed" elapsed={0} />);
+    expect(screen.getAllByText("failed")).toHaveLength(3);
+    expect(screen.queryByText("running")).not.toBeInTheDocument();
+    expect(screen.getAllByText("Benchmark did not start")).toHaveLength(2);
   });
 });
