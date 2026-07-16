@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { RaceControls } from "@/components/controls/race-controls";
 import { TimingTable } from "@/components/charts/timing-table";
-import { RaceCar } from "@/components/race/race-car";
+import { carModelByLanguage, RaceCar } from "@/components/race/race-car";
+import { languages } from "@/data/languages";
 import type { BenchmarkRequest, BenchmarkResult } from "@/types/benchmark";
 
 const request: BenchmarkRequest = { algorithmId: "quick-sort", languageIds: ["c", "python"], inputSize: 100_000, iterations: 5, warmupIterations: 2, timeoutMs: 12_000, seed: 1, mode: "simulation", runType: "warm" };
@@ -29,10 +30,16 @@ describe("controls and results", () => {
   });
 
   it("renders the layered 3D race car with dynamic motion parts", () => {
-    const { container } = render(<RaceCar color="#ff0000" initials="RS" moving />);
+    const { container } = render(<RaceCar languageId="rust" color="#ff0000" initials="RS" moving />);
     expect(container.querySelector(".car-cockpit")).toBeInTheDocument();
     expect(container.querySelectorAll(".car-wheel")).toHaveLength(2);
     expect(container.querySelector(".car-speed-lines")).toBeInTheDocument();
     expect(container.querySelector(".race-car--moving")).toBeInTheDocument();
+    expect(container.querySelector("[data-car-model='Rally raid']")).toBeInTheDocument();
+  });
+
+  it("assigns every language a distinct car model", () => {
+    const models = languages.map((language) => carModelByLanguage[language.id].id);
+    expect(new Set(models).size).toBe(languages.length);
   });
 });

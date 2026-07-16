@@ -19,7 +19,8 @@ button, summary, select { -webkit-tap-highlight-color: transparent; }
 .race-lane:hover { background: linear-gradient(90deg, rgba(255,255,255,.04), transparent 60%); }
 .race-track-lane { box-shadow: inset 0 8px 18px rgba(255,255,255,.012), inset 0 -12px 24px rgba(0,0,0,.42); perspective: 520px; }
 .race-track-lane::after { content: ""; position: absolute; inset: auto 0 0; height: 34%; background: linear-gradient(180deg, transparent, rgba(69,215,255,.018)); pointer-events: none; }
-.race-car-position { z-index: 3; will-change: left; }
+.race-car-position { z-index: 3; transform: translate3d(-50%, -50%, 0); will-change: left; }
+.race-progress-fill { will-change: width; }
 
 /* Lightweight CSS 3D racer: dynamic livery, no bitmap or WebGL overhead. */
 .race-car { --car-dark: color-mix(in srgb, var(--car-color) 52%, #050608); --car-light: color-mix(in srgb, var(--car-color) 64%, white); position: relative; display: block; width: 88px; height: 39px; flex: none; perspective: 240px; transform-style: preserve-3d; filter: drop-shadow(0 7px 5px rgba(0,0,0,.65)); }
@@ -46,12 +47,89 @@ button, summary, select { -webkit-tap-highlight-color: transparent; }
 .car-wheel::after { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--car-color); box-shadow: 0 0 5px var(--car-color); }
 .car-wheel--rear { left: 13px; } .car-wheel--front { left: 62px; }
 .car-exhaust { position: absolute; left: 5px; top: 20px; width: 8px; height: 3px; border-radius: 50% 0 0 50%; background: #3f454d; box-shadow: -1px 0 #000; transform: translateZ(7px); }
+.car-roof, .car-intake, .car-model-detail { display: none; position: absolute; }
 .car-speed-lines, .car-launch-smoke { position: absolute; right: 82%; top: 7px; width: 52px; height: 24px; pointer-events: none; opacity: 0; }
 .car-speed-lines i { position: absolute; right: 0; height: 1px; border-radius: 99px; background: linear-gradient(90deg, transparent, var(--car-color)); box-shadow: 0 0 6px var(--car-color); }
 .car-speed-lines i:nth-child(1) { top: 3px; width: 38px; } .car-speed-lines i:nth-child(2) { top: 12px; width: 52px; } .car-speed-lines i:nth-child(3) { top: 21px; width: 30px; }
 .car-launch-smoke { right: 89%; top: 19px; width: 25px; height: 16px; }
 .car-launch-smoke i { position: absolute; right: 0; bottom: 1px; width: 8px; height: 8px; border-radius: 50%; background: rgba(202,216,224,.42); filter: blur(2px); }
 .car-launch-smoke i:nth-child(2) { right: 7px; width: 6px; height: 6px; opacity: .65; } .car-launch-smoke i:nth-child(3) { right: 13px; width: 5px; height: 5px; opacity: .4; }
+
+/* Fifteen language-specific silhouettes. Shared materials keep the grid cohesive; geometry does not. */
+.car-model-formula .car-body { clip-path: polygon(0 40%, 7% 16%, 56% 0, 78% 18%, 100% 54%, 93% 78%, 28% 100%, 6% 84%); }
+.car-model-formula .car-halo { display: block; }
+
+.car-model-hypercar .car-body { left: 7px; top: 9px; width: 76px; height: 21px; border-radius: 11px 18px 5px 6px; clip-path: polygon(0 56%, 11% 28%, 39% 12%, 59% 0, 82% 18%, 100% 65%, 96% 100%, 6% 100%); }
+.car-model-hypercar .car-cockpit { left: 34px; top: 0; width: 27px; height: 12px; border-radius: 70% 75% 20% 25%; }
+.car-model-hypercar .car-halo, .car-model-hypercar .car-front-wing { display: none; }
+.car-model-hypercar .car-roof { display: block; left: 34px; top: -1px; width: 28px; height: 5px; border-radius: 70% 70% 0 0; background: rgba(225,248,255,.48); }
+
+.car-model-rally .car-body { left: 8px; top: 5px; width: 70px; height: 25px; border-radius: 3px 8px 4px 4px; clip-path: polygon(0 27%, 18% 16%, 27% 0, 69% 0, 82% 24%, 100% 40%, 96% 100%, 3% 100%); }
+.car-model-rally .car-cockpit { left: 25px; top: -1px; width: 32px; height: 13px; border-radius: 2px 8px 2px 2px; }
+.car-model-rally .car-wheel { top: 20px; width: 18px; height: 18px; border-width: 3px; }
+.car-model-rally .car-wheel--rear { left: 10px; } .car-model-rally .car-wheel--front { left: 58px; }
+.car-model-rally .car-halo, .car-model-rally .car-front-wing, .car-model-rally .car-rear-wing { display: none; }
+
+.car-model-prototype .car-body { left: 6px; top: 10px; width: 79px; height: 18px; clip-path: polygon(0 55%, 16% 30%, 43% 22%, 55% 0, 72% 8%, 100% 61%, 97% 100%, 4% 100%); }
+.car-model-prototype .car-cockpit { left: 38px; top: -2px; width: 19px; height: 11px; border-radius: 70% 70% 15% 20%; }
+.car-model-prototype .car-halo, .car-model-prototype .car-front-wing { display: none; }
+.car-model-prototype .car-model-detail { display: block; left: 43px; top: -8px; width: 3px; height: 12px; background: var(--car-dark); clip-path: polygon(0 100%, 100% 0, 100% 100%); }
+
+.car-model-grand-tourer .car-body { left: 7px; top: 7px; width: 75px; height: 23px; border-radius: 7px 15px 4px 5px; clip-path: polygon(0 48%, 14% 29%, 31% 25%, 42% 2%, 68% 0, 81% 27%, 100% 52%, 96% 100%, 4% 100%); }
+.car-model-grand-tourer .car-cockpit { left: 30px; top: 0; width: 31px; height: 12px; border-radius: 9px 13px 2px 2px; }
+.car-model-grand-tourer .car-halo, .car-model-grand-tourer .car-front-wing { display: none; }
+.car-model-grand-tourer .car-rear-wing { left: 3px; top: 5px; width: 20px; }
+
+.car-model-indy .car-body { left: 13px; top: 7px; width: 64px; height: 21px; clip-path: polygon(0 32%, 13% 12%, 49% 0, 66% 18%, 100% 46%, 95% 71%, 25% 100%, 4% 80%); }
+.car-model-indy .car-nose { left: 45px; top: 5px; width: 33px; height: 5px; }
+.car-model-indy .car-cockpit { left: 25px; width: 17px; }
+.car-model-indy .car-front-wing { width: 22px; top: 20px; } .car-model-indy .car-rear-wing { width: 14px; top: 10px; }
+
+.car-model-concept .car-body { left: 5px; top: 11px; width: 80px; height: 17px; clip-path: polygon(0 67%, 38% 25%, 61% 0, 79% 8%, 100% 62%, 96% 100%, 5% 100%); border-radius: 2px 14px 3px 3px; }
+.car-model-concept .car-cockpit { left: 44px; top: -3px; width: 22px; height: 9px; transform: skewX(-28deg) translateZ(8px); }
+.car-model-concept .car-halo, .car-model-concept .car-front-wing, .car-model-concept .car-rear-wing { display: none; }
+.car-model-concept .car-model-detail { display: block; inset: auto 8px 2px 10px; height: 2px; background: #eafcff; box-shadow: 0 0 7px var(--car-color); }
+
+.car-model-roadster .car-body { left: 8px; top: 10px; width: 72px; height: 19px; border-radius: 8px 16px 4px 5px; clip-path: polygon(0 52%, 20% 30%, 45% 28%, 57% 8%, 72% 17%, 100% 56%, 96% 100%, 4% 100%); }
+.car-model-roadster .car-cockpit { left: 37px; top: 0; width: 20px; height: 9px; border-radius: 80% 70% 20% 20%; }
+.car-model-roadster .car-halo, .car-model-roadster .car-front-wing, .car-model-roadster .car-rear-wing { display: none; }
+.car-model-roadster .car-model-detail { display: block; left: 56px; top: 3px; width: 9px; height: 3px; border-radius: 50%; background: var(--car-light); }
+
+.car-model-muscle .car-body { left: 5px; top: 8px; width: 79px; height: 22px; border-radius: 4px 8px 3px 3px; clip-path: polygon(0 31%, 15% 21%, 26% 11%, 63% 9%, 72% 0, 86% 18%, 100% 42%, 96% 100%, 3% 100%); }
+.car-model-muscle .car-cockpit { left: 49px; top: 0; width: 20px; height: 11px; border-radius: 3px 6px 1px 1px; }
+.car-model-muscle .car-halo, .car-model-muscle .car-front-wing, .car-model-muscle .car-rear-wing { display: none; }
+.car-model-muscle .car-intake { display: block; left: 33px; top: -2px; width: 12px; height: 5px; background: #181b20; border-top: 1px solid var(--car-light); }
+
+.car-model-electric .car-body { left: 10px; top: 9px; width: 70px; height: 20px; clip-path: polygon(0 45%, 8% 18%, 52% 0, 72% 20%, 100% 54%, 91% 82%, 22% 100%, 4% 80%); border-radius: 2px 9px 3px 3px; }
+.car-model-electric .car-cockpit { left: 30px; top: 0; width: 22px; height: 9px; }
+.car-model-electric .car-rear-wing { top: 12px; width: 13px; } .car-model-electric .car-front-wing { top: 20px; width: 21px; }
+.car-model-electric .car-exhaust { display: none; }
+
+.car-model-touring .car-body { left: 6px; top: 6px; width: 77px; height: 24px; border-radius: 4px 9px 3px 3px; clip-path: polygon(0 43%, 13% 25%, 28% 20%, 36% 0, 70% 0, 80% 24%, 100% 45%, 97% 100%, 3% 100%); }
+.car-model-touring .car-cockpit { left: 28px; top: 0; width: 34px; height: 13px; border-radius: 3px 7px 1px 1px; }
+.car-model-touring .car-halo, .car-model-touring .car-front-wing { display: none; }
+.car-model-touring .car-rear-wing { left: 2px; top: 4px; width: 19px; }
+
+.car-model-drift .car-body { left: 5px; top: 9px; width: 78px; height: 21px; border-radius: 5px 13px 3px 4px; clip-path: polygon(0 46%, 17% 27%, 36% 21%, 45% 0, 70% 3%, 81% 26%, 100% 52%, 95% 100%, 3% 100%); transform: translateY(2px) rotate(-2deg) translateZ(7px); }
+.car-model-drift .car-cockpit { left: 34px; top: 0; width: 29px; height: 12px; }
+.car-model-drift .car-halo, .car-model-drift .car-front-wing { display: none; }
+.car-model-drift .car-rear-wing { left: 1px; top: 3px; width: 22px; transform: translateZ(9px) rotate(-10deg); }
+
+.car-model-stock .car-body { left: 5px; top: 6px; width: 79px; height: 24px; border-radius: 8px 12px 3px 3px; clip-path: polygon(0 38%, 14% 24%, 27% 19%, 36% 1%, 67% 0, 78% 23%, 100% 43%, 97% 100%, 3% 100%); }
+.car-model-stock .car-cockpit { left: 29px; top: 0; width: 31px; height: 13px; border-radius: 5px 8px 1px 1px; }
+.car-model-stock .car-halo, .car-model-stock .car-front-wing, .car-model-stock .car-rear-wing { display: none; }
+.car-model-stock .car-wheel { width: 16px; height: 16px; top: 21px; }
+
+.car-model-wedge .car-body { left: 4px; top: 13px; width: 81px; height: 15px; clip-path: polygon(0 67%, 58% 0, 79% 2%, 100% 58%, 96% 100%, 3% 100%); border-radius: 1px 10px 3px 3px; }
+.car-model-wedge .car-cockpit { left: 48px; top: -5px; width: 20px; height: 8px; transform: skewX(-32deg) translateZ(8px); }
+.car-model-wedge .car-halo, .car-model-wedge .car-front-wing, .car-model-wedge .car-rear-wing, .car-model-wedge .car-exhaust { display: none; }
+.car-model-wedge .car-wheel { width: 14px; height: 14px; top: 23px; }
+
+.car-model-endurance .car-body { left: 5px; top: 10px; width: 80px; height: 18px; clip-path: polygon(0 59%, 18% 30%, 42% 24%, 52% 0, 68% 2%, 100% 60%, 96% 100%, 4% 100%); border-radius: 3px 15px 3px 4px; }
+.car-model-endurance .car-cockpit { left: 40px; top: -3px; width: 21px; height: 11px; border-radius: 80% 80% 10% 15%; }
+.car-model-endurance .car-halo, .car-model-endurance .car-front-wing { display: none; }
+.car-model-endurance .car-model-detail { display: block; left: 44px; top: -8px; width: 3px; height: 12px; background: var(--car-dark); transform: skewX(-12deg); }
+.car-model-endurance .car-rear-wing { left: 1px; top: 6px; width: 20px; }
 
 .race-car--moving { filter: saturate(1.2) drop-shadow(0 7px 5px rgba(0,0,0,.68)) drop-shadow(0 0 5px color-mix(in srgb, var(--car-color) 34%, transparent)); }
 .race-car--moving .car-rig { animation: car-suspension .16s ease-in-out infinite alternate; }

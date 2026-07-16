@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { normalizeRaceDurations, rankResults } from "@/lib/race-engine/normalization";
 import { transitionRace } from "@/lib/race-engine/state-machine";
-import type { LanguageBenchmarkResult } from "@/types/benchmark";
+import { calculateRaceFrame } from "@/components/race/use-race-animation";
+import type { BenchmarkResult, LanguageBenchmarkResult } from "@/types/benchmark";
 
 const entry = (languageId: LanguageBenchmarkResult["languageId"], medianTimeMs: number, status: LanguageBenchmarkResult["status"] = "completed"): LanguageBenchmarkResult => ({ languageId, medianTimeMs, minTimeMs: medianTimeMs, maxTimeMs: medianTimeMs, standardDeviationMs: 0, runTimesMs: [medianTimeMs], relativeSpeed: 1, outputHash: "same", status });
 
@@ -19,6 +20,17 @@ describe("race engine", () => {
     const durations = normalizeRaceDurations(results);
     expect(durations.c).toBe(10_000);
     expect(durations.python).toBe(20_000);
+  });
+
+  it("marks a car finished on the exact frame it reaches the line", () => {
+    const result: BenchmarkResult = { id: "sync", request: { algorithmId: "quick-sort", languageIds: ["c"], inputSize: 100_000, iterations: 1, warmupIterations: 0, timeoutMs: 20_000, seed: 1, mode: "simulation" }, startedAt: "2026-01-01", completedAt: "2026-01-01", simulated: true, results: [entry("c", 10)] };
+    const before = calculateRaceFrame(result, { c: 10_000 }, 9_999);
+    const finish = calculateRaceFrame(result, { c: 10_000 }, 10_000);
+    expect(before.positions.c).toBeLessThan(100);
+    expect(before.completed.c).toBe(false);
+    expect(finish.positions.c).toBe(100);
+    expect(finish.completed.c).toBe(true);
+    expect(finish.finished).toBe(true);
   });
 
   it("ranks completed cars ahead of timed-out cars", () => {

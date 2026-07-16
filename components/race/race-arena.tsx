@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Activity } from "lucide-react";
 import { toast } from "sonner";
 import { algorithms, algorithmById } from "@/data/algorithms";
@@ -41,9 +41,7 @@ export function RaceArena() {
   const [replayKey, setReplayKey] = useState(0);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [lightTheme, setLightTheme] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
-  const startedRef = useRef(0);
-  const { positions, finished, paused, togglePause } = useRaceAnimation(result, replayKey);
+  const { positions, completed, elapsed, finished, paused, togglePause } = useRaceAnimation(result, replayKey);
   const algorithm = algorithmById[request.algorithmId] || algorithms[0];
 
   useEffect(() => {
@@ -68,17 +66,6 @@ export function RaceArena() {
   }, []);
 
   useEffect(() => {
-    if (phase !== "running" || finished || paused) return;
-    let frame = 0;
-    const tick = () => {
-      setElapsed(performance.now() - startedRef.current);
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [phase, finished, paused]);
-
-  useEffect(() => {
     if (finished && result) {
       const winner = rankResults(result.results)[0];
       if (winner) toast.success(`${languageById[winner.languageId].name} takes the win`);
@@ -88,7 +75,6 @@ export function RaceArena() {
   const startRace = async () => {
     if (!request.languageIds.length) return toast.error("Select at least one language");
     setResult(null);
-    setElapsed(0);
     setCalibrationProgress(0);
     setPhase("countdown");
 
@@ -116,7 +102,6 @@ export function RaceArena() {
       next.calibration = calibration;
       setResult(next);
       setPhase("running");
-      startedRef.current = performance.now();
 
       const ranked = rankResults(next.results);
       saveHistory({
@@ -134,15 +119,12 @@ export function RaceArena() {
   const reset = () => {
     setResult(null);
     setPhase("idle");
-    setElapsed(0);
     setCountdown(null);
     setCalibrationProgress(0);
   };
   const replay = () => {
     if (!result) return;
     setPhase("running");
-    setElapsed(0);
-    startedRef.current = performance.now();
     setReplayKey((key) => key + 1);
   };
   const share = async () => {
@@ -197,9 +179,9 @@ export function RaceArena() {
         )}
 
         <div className="overflow-x-auto">
-          <RaceTrack result={result} languageIds={request.languageIds} positions={positions} phase={displayPhase} elapsed={elapsed} />
+          <RaceTrack result={result} languageIds={request.languageIds} positions={positions} completed={completed} phase={displayPhase} elapsed={elapsed} />
         </div>
-        {result && <ResultsDashboard result={result} />}
+        {result && finished && <ResultsDashboard result={result} />}
         <AlgorithmDetails algorithm={algorithm} />
       </div>
       <SettingsDialog open={settingsOpen} onOpenChange={setSettingsOpen} request={request} onChange={setRequest} />
