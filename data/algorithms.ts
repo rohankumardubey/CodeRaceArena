@@ -44,9 +44,17 @@ const stressInputs: Record<string, { supportedInputSizes: number[]; defaultInput
   "concurrent-tasks": { supportedInputSizes: [100_000, 500_000, 1_000_000, 5_000_000], defaultInputSize: 1_000_000, timeoutMs: 25_000 },
 };
 
+const expandedStressInputs = Object.fromEntries(Object.entries(stressInputs).map(([id, configuration]) => {
+  const currentMaximum = Math.max(...configuration.supportedInputSizes);
+  return [id, {
+    ...configuration,
+    supportedInputSizes: [...configuration.supportedInputSizes, currentMaximum * 10],
+  }];
+})) as typeof stressInputs;
+
 export const algorithms: AlgorithmDefinition[] = baseAlgorithms.map((algorithm) => ({
   ...algorithm,
-  ...stressInputs[algorithm.id],
+  ...expandedStressInputs[algorithm.id],
 }));
 
 export const algorithmById = Object.fromEntries(algorithms.map((algorithm) => [algorithm.id, algorithm]));

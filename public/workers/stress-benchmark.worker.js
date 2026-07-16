@@ -15,7 +15,7 @@ function xorshift(seed) {
 }
 
 function heapSortKernel(inputSize, seed) {
-  const size = Math.min(120_000, Math.max(12_000, Math.floor(Math.sqrt(inputSize) * 30)));
+  const size = Math.min(200_000, Math.max(12_000, Math.floor(Math.sqrt(inputSize) * 30)));
   const random = xorshift(seed);
   const values = new Int32Array(size);
   for (let i = 0; i < size; i += 1) values[i] = random() | 0;
@@ -40,7 +40,7 @@ function heapSortKernel(inputSize, seed) {
 }
 
 function sieveKernel(inputSize) {
-  const limit = Math.min(3_000_000, Math.max(250_000, Math.floor(inputSize / 10)));
+  const limit = Math.min(10_000_000, Math.max(250_000, Math.floor(inputSize / 10)));
   const composite = new Uint8Array(limit + 1);
   let count = 0;
   let last = 2;
@@ -52,7 +52,7 @@ function sieveKernel(inputSize) {
 }
 
 function matrixKernel(inputSize, seed) {
-  const size = Math.min(120, Math.max(56, Math.floor(inputSize)));
+  const size = Math.min(160, Math.max(56, Math.floor(inputSize)));
   const random = xorshift(seed);
   const a = new Float64Array(size * size);
   const b = new Float64Array(size * size);
@@ -68,7 +68,7 @@ function matrixKernel(inputSize, seed) {
 }
 
 function hashKernel(inputSize, seed) {
-  const count = Math.min(160_000, Math.max(25_000, Math.floor(inputSize / 20)));
+  const count = Math.min(500_000, Math.max(25_000, Math.floor(inputSize / 20)));
   const random = xorshift(seed);
   const map = new Map();
   for (let i = 0; i < count; i += 1) map.set(`key-${random().toString(36)}-${i}`, random());
@@ -78,7 +78,7 @@ function hashKernel(inputSize, seed) {
 }
 
 function jsonKernel(inputSize, seed) {
-  const count = Math.min(18_000, Math.max(2_000, Math.floor(inputSize / 100)));
+  const count = Math.min(60_000, Math.max(2_000, Math.floor(inputSize / 100)));
   const random = xorshift(seed);
   const events = Array.from({ length: count }, (_, index) => ({ id: index, value: random() & 65_535, active: index % 3 === 0, label: `event-${random().toString(36)}` }));
   const parsed = JSON.parse(JSON.stringify(events));
@@ -88,7 +88,7 @@ function jsonKernel(inputSize, seed) {
 }
 
 function graphKernel(inputSize, seed) {
-  const count = Math.min(2_000_000, Math.max(300_000, Math.floor(inputSize)));
+  const count = Math.min(8_000_000, Math.max(300_000, Math.floor(inputSize)));
   const random = xorshift(seed);
   let checksum = seed >>> 0;
   for (let i = 0; i < count; i += 1) {
@@ -100,7 +100,7 @@ function graphKernel(inputSize, seed) {
 }
 
 function nQueensKernel(inputSize) {
-  const size = Math.min(11, Math.max(8, Math.floor(inputSize)));
+  const size = Math.min(13, Math.max(8, Math.floor(inputSize)));
   let solutions = 0;
   const all = (1 << size) - 1;
   const solve = (columns, left, right) => {
