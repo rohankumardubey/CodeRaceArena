@@ -8,7 +8,10 @@ describe("language comparison workspace", () => {
   it("selects competitors, changes workload, and builds a matching race link", () => {
     render(<ComparePage />);
 
+    expect(screen.getByText("Stable toolchains · verified 17 Jul 2026")).toBeInTheDocument();
     expect(screen.getByRole("table", { name: "Selected language characteristics" })).toBeInTheDocument();
+    expect(screen.getByText("Clang++ 22.1.6 · C++23 · LLVM 22")).toBeInTheDocument();
+    expect(screen.getByText("rustc 1.97.0 · Rust 2024")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Remove C++" })).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("button", { name: "Remove Python" })).toBeInTheDocument();
 

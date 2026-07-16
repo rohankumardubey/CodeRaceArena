@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BarChart3, Check, ChevronDown, Info, Scale, Swords } from "lucide-react";
 import { algorithms, algorithmById } from "@/data/algorithms";
-import { languageById, languages } from "@/data/languages";
+import { languageById, languages, toolchainSnapshot } from "@/data/languages";
 import { performanceProfiles } from "@/data/performance-profiles";
 import type { LanguageDefinition, LanguageId } from "@/types/benchmark";
 import { Badge } from "@/components/ui/badge";
@@ -50,7 +50,10 @@ export default function ComparePage() {
           <h1 className="mt-1 text-3xl font-black tracking-[-.04em]">Compare languages</h1>
           <p className="mt-2 max-w-2xl text-xs leading-5 text-zinc-500">Select two to four languages and one algorithm. The page aligns their runtime characteristics and shows the same neutral workload factors used by the race model.</p>
         </div>
-        <Badge className="border-amber-300/20 bg-amber-300/[.05] text-amber-200"><Info className="mr-1 size-3" />Projected factors · not native measurements</Badge>
+        <div className="flex flex-wrap justify-end gap-2">
+          <Badge className="border-cyan-300/20 bg-cyan-300/[.05] text-cyan-200">Stable toolchains · verified {toolchainSnapshot.label}</Badge>
+          <Badge className="border-amber-300/20 bg-amber-300/[.05] text-amber-200"><Info className="mr-1 size-3" />Projected factors · not native measurements</Badge>
+        </div>
       </header>
 
       <section className="mt-6 rounded-lg border border-white/[.08] bg-[#0b0d0f]/92 p-4" aria-label="Comparison setup">
