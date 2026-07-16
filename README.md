@@ -1,6 +1,6 @@
 # Code Race Arena
 
-Code Race Arena is a production-oriented Next.js benchmark visualization lab. It turns language runtime results into a 15-car race while keeping the core scientific caveat visible: browser results are simulated demonstrations, not authoritative language benchmarks.
+Code Race Arena is a production-oriented Next.js benchmark visualization lab. Each race begins with a real, configurable 2–20 second JavaScript CPU workload in a background Web Worker, then turns reproducible language projections into a 15-car race. The measured browser calibration is intentionally kept separate from the simulated standings.
 
 ## Run locally
 
@@ -25,6 +25,7 @@ npm run build
 - `data/` contains algorithms, language dossiers, workload-specific performance profiles, and illustrative implementations.
 - `lib/simulation/` generates deterministic values from the request seed, input scale, warm-up settings, startup cost, workload profile, and controlled variance.
 - `lib/benchmark/` exposes the `BenchmarkRunner` abstraction. Simulation and remote runners share one interface.
+- `public/workers/` runs deterministic sorting, matrix, sieve, hashing, parsing, graph, or recursive stress kernels for a measured browser-side calibration without blocking the interface.
 - `lib/race-engine/` normalizes measured times into watchable animation durations while preserving finish order.
 - `components/` contains reusable controls, the requestAnimationFrame-powered track, Monaco viewer, algorithm detail, and Recharts results dashboard.
 - `app/api/benchmark/` is a mock validated adapter. It never compiles or executes arbitrary source.

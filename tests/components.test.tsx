@@ -12,7 +12,7 @@ describe("controls and results", () => {
     const onChange = vi.fn();
     render(<RaceControls request={request} onChange={onChange} onStart={vi.fn()} onReset={vi.fn()} onReplay={vi.fn()} onSave={vi.fn()} onShare={vi.fn()} onSettings={vi.fn()} onTheme={vi.fn()} lightTheme={false} running={false} paused={false} onPause={vi.fn()} hasResult={false} />);
     fireEvent.change(screen.getByLabelText("Algorithm"), { target: { value: "matrix-multiply" } });
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ algorithmId: "matrix-multiply", inputSize: 128 }));
+    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ algorithmId: "matrix-multiply", inputSize: 384 }));
     expect(screen.getByRole("button", { name: "Start race" })).toBeEnabled();
   });
 

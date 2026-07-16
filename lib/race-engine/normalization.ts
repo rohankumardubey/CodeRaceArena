@@ -1,6 +1,6 @@
 import type { LanguageBenchmarkResult } from "@/types/benchmark";
 
-export function normalizeRaceDurations(results: LanguageBenchmarkResult[], minDuration = 2_000, maxDuration = 10_000) {
+export function normalizeRaceDurations(results: LanguageBenchmarkResult[], minDuration = 10_000, maxDuration = 20_000) {
   const completed = results.filter((result) => result.status === "completed");
   if (!completed.length) return Object.fromEntries(results.map((result) => [result.languageId, maxDuration]));
   const fastest = Math.min(...completed.map((result) => result.medianTimeMs));

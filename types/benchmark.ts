@@ -88,6 +88,17 @@ export type BenchmarkRequest = {
   mode: "simulation" | "real";
   runType?: "cold" | "warm";
   networkLatency?: boolean;
+  stressDurationMs?: number;
+};
+
+export type BrowserCalibration = {
+  measuredDurationMs: number;
+  operations: number;
+  operationsPerSecond: number;
+  iterations: number;
+  checksum: number;
+  workload: string;
+  implementation: "JavaScript Web Worker";
 };
 
 export type LanguageBenchmarkResult = {
@@ -112,6 +123,7 @@ export type BenchmarkResult = {
   completedAt: string;
   results: LanguageBenchmarkResult[];
   simulated: boolean;
+  calibration?: BrowserCalibration;
 };
 
 export type RaceHistoryRecord = BenchmarkResult & {

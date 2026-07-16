@@ -2,7 +2,7 @@ import type { AlgorithmDefinition } from "@/types/benchmark";
 
 const sizes = [100, 1_000, 10_000, 100_000];
 
-export const algorithms: AlgorithmDefinition[] = [
+const baseAlgorithms: AlgorithmDefinition[] = [
   { id: "bubble-sort", name: "Bubble Sort", category: "Sorting", workload: "sorting", description: "Repeatedly swaps adjacent out-of-order values.", complexity: { averageTime: "O(n²)", worstTime: "O(n²)", space: "O(1)" }, supportedInputSizes: [100, 500, 1_000, 2_500], defaultInputSize: 1_000, timeoutMs: 15_000, visualizable: true, pseudocode: "for end from n-1 down to 1\n  for i from 0 to end-1\n    if a[i] > a[i+1]\n      swap(a[i], a[i+1])", inputStrategy: "Seeded integer array with duplicates and a fixed distribution.", validation: "Compare output hash and verify monotonic ordering.", expectedOutput: "Ascending array containing the identical multiset.", caveats: "Branch prediction and bounds checks can outweigh language overhead." },
   { id: "insertion-sort", name: "Insertion Sort", category: "Sorting", workload: "sorting", description: "Builds a sorted prefix by inserting each next value.", complexity: { averageTime: "O(n²)", worstTime: "O(n²)", space: "O(1)" }, supportedInputSizes: [100, 1_000, 5_000, 10_000], defaultInputSize: 5_000, timeoutMs: 15_000, visualizable: true, pseudocode: "for i from 1 to n-1\n  key = a[i]\n  shift larger prefix values right\n  insert key", inputStrategy: "Seeded arrays at random, sorted, and reverse-sorted order.", validation: "Hash and monotonic-order validation.", expectedOutput: "Stable ascending array.", caveats: "Nearly sorted data produces very different behavior." },
   { id: "merge-sort", name: "Merge Sort", category: "Sorting", workload: "allocation", description: "Divides, sorts, and merges halves with predictable complexity.", complexity: { averageTime: "O(n log n)", worstTime: "O(n log n)", space: "O(n)" }, supportedInputSizes: sizes, defaultInputSize: 100_000, timeoutMs: 12_000, visualizable: true, pseudocode: "split array in half\nrecursively sort halves\nmerge smaller head until exhausted", inputStrategy: "Seeded 32-bit integer array.", validation: "Hash, length, and ordering checks.", expectedOutput: "Stable ascending array.", caveats: "Temporary-buffer allocation strategy must be equivalent." },
@@ -22,5 +22,31 @@ export const algorithms: AlgorithmDefinition[] = [
   { id: "n-queens", name: "N-Queens", category: "Advanced", workload: "recursion", description: "Counts non-attacking queen arrangements with backtracking.", complexity: { averageTime: "Exponential", worstTime: "O(n!)", space: "O(n)" }, supportedInputSizes: [8, 9, 10, 11], defaultInputSize: 10, timeoutMs: 15_000, visualizable: true, pseudocode: "place queen row by row\nreject occupied columns and diagonals\nbacktrack and count solutions", inputStrategy: "Board size is the selected input.", validation: "Compare against known solution counts.", expectedOutput: "Exact solution count.", caveats: "Bitmask and array variants should not be mixed." },
   { id: "concurrent-tasks", name: "Concurrent Task Processing", category: "Advanced", workload: "concurrent", description: "Coordinates independent CPU and timer-like tasks.", complexity: { averageTime: "O(n/p)", worstTime: "O(n)", space: "O(n)" }, supportedInputSizes: sizes, defaultInputSize: 10_000, timeoutMs: 15_000, visualizable: false, pseudocode: "partition deterministic tasks\nrun with fixed worker limit\ncombine checksums in input order", inputStrategy: "Seeded uniform task weights with no external I/O.", validation: "Compare ordered aggregate checksum.", expectedOutput: "One deterministic aggregate.", caveats: "Concurrency models differ; report worker count and hardware." },
 ];
+
+const stressInputs: Record<string, { supportedInputSizes: number[]; defaultInputSize: number; timeoutMs?: number }> = {
+  "bubble-sort": { supportedInputSizes: [1_000, 5_000, 10_000, 50_000], defaultInputSize: 10_000, timeoutMs: 20_000 },
+  "insertion-sort": { supportedInputSizes: [1_000, 10_000, 50_000, 100_000], defaultInputSize: 50_000, timeoutMs: 20_000 },
+  "merge-sort": { supportedInputSizes: [100_000, 500_000, 1_000_000, 5_000_000], defaultInputSize: 5_000_000, timeoutMs: 25_000 },
+  "quick-sort": { supportedInputSizes: [100_000, 500_000, 1_000_000, 5_000_000], defaultInputSize: 5_000_000, timeoutMs: 25_000 },
+  "heap-sort": { supportedInputSizes: [100_000, 500_000, 1_000_000, 5_000_000], defaultInputSize: 5_000_000, timeoutMs: 25_000 },
+  "binary-search": { supportedInputSizes: [1_000_000, 5_000_000, 10_000_000, 50_000_000], defaultInputSize: 10_000_000 },
+  bfs: { supportedInputSizes: [100_000, 500_000, 1_000_000, 5_000_000], defaultInputSize: 1_000_000, timeoutMs: 25_000 },
+  dfs: { supportedInputSizes: [100_000, 500_000, 1_000_000, 5_000_000], defaultInputSize: 1_000_000, timeoutMs: 25_000 },
+  dijkstra: { supportedInputSizes: [10_000, 50_000, 100_000, 250_000], defaultInputSize: 100_000, timeoutMs: 25_000 },
+  "hash-map": { supportedInputSizes: [100_000, 500_000, 1_000_000, 5_000_000], defaultInputSize: 1_000_000 },
+  "prime-sieve": { supportedInputSizes: [1_000_000, 10_000_000, 25_000_000, 50_000_000], defaultInputSize: 25_000_000, timeoutMs: 25_000 },
+  fibonacci: { supportedInputSizes: [1_000_000, 10_000_000, 50_000_000, 100_000_000], defaultInputSize: 50_000_000, timeoutMs: 25_000 },
+  "matrix-multiply": { supportedInputSizes: [128, 256, 384, 512], defaultInputSize: 384, timeoutMs: 25_000 },
+  "gcd-batch": { supportedInputSizes: [100_000, 500_000, 1_000_000, 5_000_000], defaultInputSize: 1_000_000 },
+  "monte-carlo": { supportedInputSizes: [1_000_000, 10_000_000, 50_000_000, 100_000_000], defaultInputSize: 50_000_000, timeoutMs: 25_000 },
+  "json-parse": { supportedInputSizes: [100_000, 500_000, 1_000_000, 5_000_000], defaultInputSize: 1_000_000, timeoutMs: 25_000 },
+  "n-queens": { supportedInputSizes: [10, 11, 12, 13], defaultInputSize: 12, timeoutMs: 25_000 },
+  "concurrent-tasks": { supportedInputSizes: [100_000, 500_000, 1_000_000, 5_000_000], defaultInputSize: 1_000_000, timeoutMs: 25_000 },
+};
+
+export const algorithms: AlgorithmDefinition[] = baseAlgorithms.map((algorithm) => ({
+  ...algorithm,
+  ...stressInputs[algorithm.id],
+}));
 
 export const algorithmById = Object.fromEntries(algorithms.map((algorithm) => [algorithm.id, algorithm]));

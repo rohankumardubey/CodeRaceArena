@@ -41,10 +41,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
         {menuOpen && <nav className="grid gap-1 border-t border-white/10 p-3 md:hidden" aria-label="Mobile navigation">{links.map(({ href, label, icon: Icon }) => <Link key={href} href={href} onClick={() => setMenuOpen(false)} className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-zinc-300"><Icon className="size-4" />{label}</Link>)}</nav>}
       </header>
-      <div className="border-b border-amber-300/10 bg-amber-300/[.035] px-4 py-2 text-center text-[10px] font-semibold uppercase tracking-[.13em] text-amber-200/70"><Activity className="mr-2 inline size-3" />Simulated demonstration — not a scientific benchmark</div>
+      <div className="border-b border-amber-300/10 bg-amber-300/[.035] px-4 py-2 text-center text-[10px] font-semibold uppercase tracking-[.13em] text-amber-200/70"><Activity className="mr-2 inline size-3" />Real browser calibration · language standings are simulated</div>
       <main id="main-content" className="relative z-10">{children}</main>
       <footer className="relative z-10 flex flex-wrap items-center justify-between gap-3 border-t border-white/[.06] px-5 py-5 text-[11px] text-zinc-600">
-        <span>Code Race Arena · Reproducible browser simulation lab</span>
+        <span>Code Race Arena · Measured browser stress + reproducible race projections</span>
         <span className="flex items-center gap-4"><Link href="/methodology" className="hover:text-zinc-300"><BookOpenText className="mr-1 inline size-3" />Methodology</Link><span><BarChart3 className="mr-1 inline size-3" />15 runtimes · 18 challenges</span></span>
       </footer>
     </div>

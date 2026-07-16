@@ -14,6 +14,13 @@ describe("race engine", () => {
     expect(durations.c).toBeLessThan(durations.rust);
   });
 
+  it("uses a visible ten-to-twenty second race window by default", () => {
+    const results = [entry("c", 10), entry("rust", 20), entry("python", 100)];
+    const durations = normalizeRaceDurations(results);
+    expect(durations.c).toBe(10_000);
+    expect(durations.python).toBe(20_000);
+  });
+
   it("ranks completed cars ahead of timed-out cars", () => {
     const ranked = rankResults([entry("python", 1, "timed-out"), entry("rust", 20), entry("c", 10)]);
     expect(ranked.map((result) => result.languageId)).toEqual(["c", "rust", "python"]);

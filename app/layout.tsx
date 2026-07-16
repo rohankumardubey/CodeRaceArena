@@ -12,9 +12,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: base,
     title: { default: "Code Race Arena", template: "%s · Code Race Arena" },
-    description: "A reproducible, simulation-first programming language runtime race lab.",
+    description: "A programming language race lab with real browser CPU calibration and reproducible runtime projections.",
     icons: { icon: "/favicon.svg", shortcut: "/favicon.svg" },
-    openGraph: { title: "Code Race Arena", description: "Watch 15 programming languages race through reproducible algorithm simulations.", type: "website", images: [{ url: new URL("/og.png", base).toString(), width: 1662, height: 946, alt: "Code Race Arena runtime race" }] },
+    openGraph: { title: "Code Race Arena", description: "Run a real browser stress workload, then watch 15 programming languages race through reproducible projections.", type: "website", images: [{ url: new URL("/og.png", base).toString(), width: 1662, height: 946, alt: "Code Race Arena runtime race" }] },
     twitter: { card: "summary_large_image", title: "Code Race Arena", description: "A telemetry-rich programming language runtime race lab.", images: [new URL("/og.png", base).toString()] },
   };
 }

@@ -1,10 +1,10 @@
 "use client";
 
 import { Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Medal, Sigma, TimerReset, Trophy } from "lucide-react";
+import { Activity, Binary, Cpu, Gauge, Medal, Sigma, TimerReset, Trophy } from "lucide-react";
 import { languageById } from "@/data/languages";
 import { rankResults } from "@/lib/race-engine/normalization";
-import { formatMs } from "@/lib/utils";
+import { formatMs, formatNumber } from "@/lib/utils";
 import type { BenchmarkResult } from "@/types/benchmark";
 import { Badge } from "@/components/ui/badge";
 import { TimingTable } from "./timing-table";
@@ -26,6 +26,8 @@ export function ResultsDashboard({ result }: { result: BenchmarkResult }) {
 
   return (
     <section className="space-y-3" aria-label="Race results">
+      {result.calibration && <CalibrationPanel calibration={result.calibration} />}
+
       <div className="rounded-lg border border-white/[.08] bg-[#0b0d0f]/92 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div><p className="text-[10px] font-bold uppercase tracking-[.18em] text-zinc-600">Classification</p><h2 className="mt-1 text-lg font-black">Race results</h2></div>
@@ -55,6 +57,40 @@ export function ResultsDashboard({ result }: { result: BenchmarkResult }) {
         <div className="mb-3 flex items-center justify-between"><div><h3 className="text-sm font-bold">Timing table</h3><p className="text-[10px] text-zinc-600">Text-based accessible result detail</p></div><div className="flex gap-3 text-[10px] text-zinc-600"><span><TimerReset className="mr-1 inline size-3" />{result.request.iterations} runs</span><span><Sigma className="mr-1 inline size-3" />median</span></div></div>
         <TimingTable result={result} />
       </div>
+    </section>
+  );
+}
+
+function CalibrationPanel({ calibration }: { calibration: NonNullable<BenchmarkResult["calibration"]> }) {
+  const metrics = [
+    { label: "Measured time", value: formatMs(calibration.measuredDurationMs), icon: Activity },
+    { label: "Throughput", value: `${formatNumber(calibration.operationsPerSecond)} ops/s`, icon: Gauge },
+    { label: "Kernel passes", value: formatNumber(calibration.iterations), icon: Cpu },
+    { label: "Validation checksum", value: `0x${(calibration.checksum >>> 0).toString(16).padStart(8, "0")}`, icon: Binary },
+  ];
+
+  return (
+    <section className="rounded-lg border border-cyan-300/20 bg-gradient-to-br from-cyan-300/[.07] to-[#0b0d0f] p-4" aria-label="Actual browser measurement results">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <p className="text-[9px] font-black uppercase tracking-[.2em] text-cyan-300">Actual browser measurement</p>
+          <h2 className="mt-1 text-base font-black">Real CPU work completed on this device</h2>
+          <p className="mt-1 text-[10px] text-zinc-500">{calibration.workload} · {calibration.implementation} · {formatNumber(calibration.operations)} estimated operations</p>
+        </div>
+        <Badge className="border-cyan-300/20 bg-cyan-300/[.06] text-cyan-200">Measured, not simulated</Badge>
+      </div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+        {metrics.map(({ label, value, icon: Icon }) => (
+          <div key={label} className="rounded-md border border-white/[.07] bg-black/20 p-3">
+            <Icon className="mb-3 size-4 text-cyan-300" />
+            <p className="font-mono text-sm font-bold text-zinc-100">{value}</p>
+            <p className="mt-1 text-[9px] font-bold uppercase tracking-wider text-zinc-600">{label}</p>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 border-t border-white/[.06] pt-3 text-[10px] leading-relaxed text-zinc-500">
+        This measures the JavaScript workload running in your current browser. The 15-language classification below is still a deterministic model, so it should not be presented as a native cross-language benchmark.
+      </p>
     </section>
   );
 }

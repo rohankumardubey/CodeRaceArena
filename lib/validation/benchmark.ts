@@ -11,4 +11,5 @@ export const benchmarkRequestSchema = z.object({
   mode: z.enum(["simulation", "real"]),
   runType: z.enum(["cold", "warm"]).optional(),
   networkLatency: z.boolean().optional(),
+  stressDurationMs: z.number().int().min(2_000).max(20_000).optional(),
 });
