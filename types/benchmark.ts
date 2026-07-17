@@ -67,6 +67,7 @@ export type AlgorithmDefinition = {
   };
   supportedInputSizes: number[];
   defaultInputSize: number;
+  stressTierLabel?: string;
   timeoutMs: number;
   visualizable: boolean;
   pseudocode: string;

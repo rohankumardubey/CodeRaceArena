@@ -2,6 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { RaceControls } from "@/components/controls/race-controls";
 import { TimingTable } from "@/components/charts/timing-table";
+import { ResultsDashboard } from "@/components/charts/results-dashboard";
 import { carModelByLanguage, RaceCar } from "@/components/race/race-car";
 import { RaceTrack } from "@/components/race/race-track";
 import { languages } from "@/data/languages";
@@ -51,5 +52,15 @@ describe("controls and results", () => {
     expect(screen.getAllByText("failed")).toHaveLength(3);
     expect(screen.queryByText("running")).not.toBeInTheDocument();
     expect(screen.getAllByText("Benchmark did not start")).toHaveLength(2);
+  });
+
+  it("explains an empty relative-speed chart when every result timed out", () => {
+    const timedOut: BenchmarkResult = { id: "timeout", request, startedAt: "2026-01-01", completedAt: "2026-01-01", simulated: true, results: [
+      { languageId: "c", runTimesMs: [30_000], medianTimeMs: 30_000, minTimeMs: 30_000, maxTimeMs: 30_000, standardDeviationMs: 0, relativeSpeed: 0, outputHash: "x", status: "timed-out" },
+      { languageId: "python", runTimesMs: [60_000], medianTimeMs: 60_000, minTimeMs: 60_000, maxTimeMs: 60_000, standardDeviationMs: 0, relativeSpeed: 0, outputHash: "x", status: "timed-out" },
+    ] };
+    render(<ResultsDashboard result={timedOut} />);
+    expect(screen.getByText("No completed results to compare")).toBeInTheDocument();
+    expect(screen.getByText(/Reduce the input tier/)).toBeInTheDocument();
   });
 });

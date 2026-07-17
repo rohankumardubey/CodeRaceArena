@@ -4,14 +4,33 @@ import { summarize } from "@/lib/statistics";
 import type { BenchmarkRequest, BenchmarkResult, LanguageBenchmarkResult } from "@/types/benchmark";
 import { seededRandom, stableHash } from "./seeded-random";
 
+const quadraticAlgorithms = new Set(["bubble-sort", "insertion-sort"]);
+const cubicAlgorithms = new Set(["matrix-multiply"]);
+const nLogNAlgorithms = new Set(["merge-sort", "quick-sort", "heap-sort", "dijkstra", "fft", "btree-index"]);
+
+function logarithmicWork(algorithmId: string, input: number) {
+  const logN = Math.log(Math.max(2, input));
+  if (quadraticAlgorithms.has(algorithmId)) return 2 * logN;
+  if (cubicAlgorithms.has(algorithmId)) return 3 * logN;
+  if (algorithmId === "n-queens") return input;
+  if (nLogNAlgorithms.has(algorithmId)) return logN + Math.log(logN);
+  if (algorithmId === "binary-search") return Math.log(logN);
+  return logN;
+}
+
 function algorithmScale(algorithmId: string, input: number) {
-  const n = Math.max(1, input);
-  if (["bubble-sort", "insertion-sort"].includes(algorithmId)) return Math.max(2, (n * n) / 120_000);
-  if (algorithmId === "matrix-multiply") return Math.max(4, (n ** 3) / 85_000);
-  if (algorithmId === "n-queens") return Math.max(4, Math.exp(n - 7) * 1.9);
-  if (["merge-sort", "quick-sort", "heap-sort", "dijkstra"].includes(algorithmId)) return Math.max(2, (n * Math.log2(n)) / 52_000);
-  if (algorithmId === "binary-search") return Math.max(2, (n / 90_000) * Math.log2(n));
-  return Math.max(2, n / 32_000);
+  const algorithm = algorithmById[algorithmId];
+  const minimumInput = algorithm.supportedInputSizes[0];
+  const maximumInput = algorithm.supportedInputSizes.at(-1) ?? minimumInput;
+  const minimumWork = logarithmicWork(algorithmId, minimumInput);
+  const maximumWork = logarithmicWork(algorithmId, maximumInput);
+  const selectedWork = logarithmicWork(algorithmId, input);
+  const workRange = Math.max(maximumWork - minimumWork, Number.EPSILON);
+  const progress = Math.min(1, Math.max(0, (selectedWork - minimumWork) / workRange));
+
+  // The browser performs the real fixed-duration stress run. Projected language
+  // medians stay finite and inside the 25 second safety envelope at every tier.
+  return 60 + Math.pow(progress, 1.25) * 4_200;
 }
 
 export async function runSimulation(request: BenchmarkRequest): Promise<BenchmarkResult> {
